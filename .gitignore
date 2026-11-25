@@ -1,0 +1,5 @@
+.env
+*.log
+node_modules/
+# Izvezeni credentials nikad ne idu u repo
+credentials/

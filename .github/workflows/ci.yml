@@ -1,0 +1,35 @@
+# Osnovni CI (dan 4.12.). Pokreće se na svaki push i pull request.
+# Kasnije dodaješ smoke test: podizanje stack-a, uvoz workflow-a i slanje test porudžbine.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Workflow JSON fajlovi su validni
+        run: |
+          shopt -s nullglob
+          files=(workflows/*.json)
+          if [ ${#files[@]} -eq 0 ]; then echo "Još nema izvezenih workflow-a."; exit 0; fi
+          for f in "${files[@]}"; do
+            jq empty "$f" && echo "OK  $f"
+          done
+
+      - name: Nema tajni u repou
+        run: |
+          if [ -f .env ]; then echo ".env ne sme biti u repou"; exit 1; fi
+          if grep -rInE '(password|api[_-]?key|secret)"?\s*[:=]\s*"[^"{]{6,}' workflows/ 2>/dev/null; then
+            echo "Pronađena moguća tajna u workflow fajlovima"; exit 1
+          fi
+          echo "OK"
+
+      - name: docker-compose.yml je ispravan
+        run: |
+          cp .env.example .env
+          docker compose config --quiet && echo "OK"

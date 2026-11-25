@@ -1,0 +1,59 @@
+# Order Intake Automation – lokalni stack
+# Pokretanje:  docker compose up -d
+# n8n:         http://localhost:5678
+# Mailpit:     http://localhost:8025  (lažni mejl server za testiranje)
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: n8n            # baza za interne podatke n8n-a
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      # Skripte iz ./db se izvršavaju SAMO pri prvom pokretanju (prazan volume)
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    ports:
+      - "5432:5432"               # da možeš da se povežeš iz DBeaver-a / psql-a
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d n8n"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:${N8N_VERSION}
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres      # ime servisa, NE localhost
+      DB_POSTGRESDB_PORT: 5432
+      DB_POSTGRESDB_DATABASE: n8n
+      DB_POSTGRESDB_USER: ${POSTGRES_USER}
+      DB_POSTGRESDB_PASSWORD: ${POSTGRES_PASSWORD}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}   # šifruje credentials; ne menjaj ga kasnije
+      GENERIC_TIMEZONE: Europe/Belgrade
+      TZ: Europe/Belgrade
+      N8N_SECURE_COOKIE: "false"        # potrebno samo lokalno (http, bez https)
+      WEBHOOK_URL: http://localhost:5678/
+    volumes:
+      - n8n-data:/home/node/.n8n
+      - ./workflows:/home/node/workflows   # ovde se izvoze/uvoze workflow JSON fajlovi
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "8025:8025"   # web UI
+      - "1025:1025"   # SMTP (u n8n credential-u: host mailpit, port 1025, bez SSL-a)
+
+volumes:
+  db-data:
+  n8n-data:

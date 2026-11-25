@@ -1,0 +1,63 @@
+# Test zahtevi za WF1. Otvori u VS Code sa ekstenzijom "REST Client" i klikni "Send Request".
+# Dok workflow testiraš u editoru: webhook-test.  Kad ga aktiviraš (Publish/Active): webhook.
+@base = http://localhost:5678/webhook-test
+@apiKey = dev-key-123
+
+### 1) Validna porudžbina u EUR, mali iznos -> 201, APPROVED
+POST {{base}}/orders
+Content-Type: application/json
+X-API-Key: {{apiKey}}
+
+{
+  "external_ref": "PO-2026-0001",
+  "customer": { "name": "Alfa Trade d.o.o.", "email": "nabavka@alfatrade.example" },
+  "currency": "EUR",
+  "items": [
+    { "sku": "PAL-120", "description": "Euro paleta 120x80", "qty": 40, "unit_price": 12.5 }
+  ]
+}
+
+### 2) Validna porudžbina u USD, veliki iznos -> 201, PENDING_APPROVAL + mejl menadžeru
+POST {{base}}/orders
+Content-Type: application/json
+X-API-Key: {{apiKey}}
+
+{
+  "external_ref": "PO-2026-0002",
+  "customer": { "name": "Beta Logistics", "email": "orders@betalog.example" },
+  "currency": "USD",
+  "items": [
+    { "sku": "RAF-200", "description": "Metalni regal 200 cm", "qty": 30, "unit_price": 240 },
+    { "sku": "FOL-500", "description": "Stretch folija 500 mm", "qty": 10, "unit_price": 18.9 }
+  ]
+}
+
+### 3) Nevalidna porudžbina -> 400 sa listom grešaka
+POST {{base}}/orders
+Content-Type: application/json
+X-API-Key: {{apiKey}}
+
+{
+  "external_ref": "PO-2026-0003",
+  "customer": { "name": "", "email": "nije-mejl" },
+  "currency": "eur",
+  "items": [ { "sku": "PAL-120", "qty": 0, "unit_price": -5 } ]
+}
+
+### 4) Duplikat (pošalji posle zahteva 1) -> 409
+POST {{base}}/orders
+Content-Type: application/json
+X-API-Key: {{apiKey}}
+
+{
+  "external_ref": "PO-2026-0001",
+  "customer": { "name": "Alfa Trade d.o.o.", "email": "nabavka@alfatrade.example" },
+  "currency": "EUR",
+  "items": [ { "sku": "PAL-120", "qty": 1, "unit_price": 12.5 } ]
+}
+
+### 5) Bez API ključa -> 401/403
+POST {{base}}/orders
+Content-Type: application/json
+
+{ "external_ref": "PO-2026-0005" }
