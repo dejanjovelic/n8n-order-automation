@@ -1,0 +1,102 @@
+{
+  "name": "Vezba kurs valute",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e3903335-4ec0-4653-bdef-ba48ded710e7",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://api.frankfurter.dev/v2/rate/USD/EUR",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "301f87fb-5862-4a8d-98cc-484b613826b1",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "79f5cbeb-2e28-4fb4-910b-91e1903594c3",
+              "name": "from",
+              "value": "={{ $json.base }}",
+              "type": "string"
+            },
+            {
+              "id": "e6dd9196-bfb4-47f4-9f5b-e728acc504f7",
+              "name": "to",
+              "value": "={{ $json.quote }}",
+              "type": "string"
+            },
+            {
+              "id": "d158f4c2-9288-42c9-990f-29c8e33e2ab3",
+              "name": "rate",
+              "value": "={{ $json.rate }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        432,
+        0
+      ],
+      "id": "673661da-afef-4896-b44b-67a92a8f0906",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "95a02cf1-ba43-47d3-887c-feab45eef9af",
+  "meta": {
+    "instanceId": "d38c53fb2225e4ed59910661b074fa668598c2ffec8e18fbd4f66cb95caf4487"
+  },
+  "nodeGroups": [],
+  "id": "qSx7c4NdRG3vVCFs",
+  "tags": []
+}
