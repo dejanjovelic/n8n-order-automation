@@ -1,0 +1,193 @@
+{
+  "name": "vezba podaci i izrazi",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "372aeb20-c4a8-42d6-aa3d-566c2c4ef243",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "return[{\n  json:{\n    external_ref:\"PO-2026-0042\",\n    customer: {\n      name: \"Alfa Trade d.o.o.\", \n      email: \"nabavka@alfatrade.example\"\n    },\n    currency: \"USD\",\n    items: [\n      {\n        sku: \"PAL-120\", \n        description: \"Euro paleta 120x80\", \n        qty: 40, unit_price: 12.5 \n      },\n      {\n        sku: \"FOL-500\", \n        description: \"Stretch folija 500 mm\", \n        qty: 10, unit_price: 18.9\n      } \n    ]\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "3bace8ee-15f9-49f6-91f1-f5bbc0569d92",
+      "name": "Primer narudzbine"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "89481d7a-625d-4e37-b4d1-4795d5d13bb0",
+              "name": "kupac",
+              "value": "={{ $json.customer.name }}",
+              "type": "string"
+            },
+            {
+              "id": "4f76a986-73ab-4ce6-9575-78ecd1b0c9cd",
+              "name": "broj_stavki",
+              "value": "={{ $json.items.length}}",
+              "type": "number"
+            },
+            {
+              "id": "8cf8dafc-4461-4fc7-a601-558285b7ec17",
+              "name": "prva_stavka",
+              "value": "={{ $json.items[0].sku }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "2ba3830c-18bf-4d2f-9d26-e68bbccd3336",
+      "name": "Izrazi"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const o = $('Primer narudzbine').item.json;\n\nconst total = o.items.reduce(\n  (sum, it) => sum + Number(it.qty) * Number(it.unit_price),\n  0\n);\n\nreturn{\n  external_ref: o.external_ref,\n  kupac: o.customer,\n  currency: o.currency,\n  total_original: Math.round(total*100)/100\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "524fa83f-1c30-48f1-b15b-4654c28341f6",
+      "name": "Ukupno"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nreturn $input.first().json.items.map(it=> ({json: it}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        192
+      ],
+      "id": "e9ca3e27-cbf2-4846-b2bf-351c5a9cb071",
+      "name": "Stavke kao item-i"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return { json: { ...$json, line_total: $json.qty * $json.unit_price}};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        192
+      ],
+      "id": "434e2516-fdfb-46bb-a149-49530884d40f",
+      "name": "Vrednost stavke"
+    },
+    {
+      "parameters": {
+        "jsCode": "const total = $input.all().reduce(\n(s,i) => s + i.json.line_total,\n0);\nreturn [{json: {total}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        944,
+        192
+      ],
+      "id": "2c6e2eb7-2665-42ad-8fcf-ff753eb5692a",
+      "name": "Zbir"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Primer narudzbine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Primer narudzbine": {
+      "main": [
+        [
+          {
+            "node": "Izrazi",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Stavke kao item-i",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Izrazi": {
+      "main": [
+        [
+          {
+            "node": "Ukupno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stavke kao item-i": {
+      "main": [
+        [
+          {
+            "node": "Vrednost stavke",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vrednost stavke": {
+      "main": [
+        [
+          {
+            "node": "Zbir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2865d12c-ab6f-440b-9bcf-c807d04612c8",
+  "meta": {
+    "instanceId": "d38c53fb2225e4ed59910661b074fa668598c2ffec8e18fbd4f66cb95caf4487"
+  },
+  "nodeGroups": [],
+  "id": "dUEeQNp5xEzDq5cC",
+  "tags": []
+}
