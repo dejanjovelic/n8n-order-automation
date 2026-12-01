@@ -1,0 +1,105 @@
+{
+  "updatedAt": "2026-11-30T18:05:26.245Z",
+  "createdAt": "2026-11-30T17:45:59.170Z",
+  "id": "ymPep1zYxegsKWHa",
+  "name": "WF1 Order Intake",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "orders",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c122df3f-7148-4888-9dad-d1f204e03968",
+      "name": "Webhook",
+      "webhookId": "bd2f68ae-a647-41d0-9483-7ab50363da6e",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "nhVXMpeJAm88jPOX",
+          "name": "Orders API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"received\"\n}",
+        "options": {
+          "responseCode": 201
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "2a648c8c-d9d4-4fb6-8289-2a75dec742fa",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "e24876a6-cc6b-4ff1-988b-5e679d864a4c",
+  "activeVersionId": "e24876a6-cc6b-4ff1-988b-5e679d864a4c",
+  "versionCounter": 17,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-11-30T17:45:59.170Z",
+      "createdAt": "2026-11-30T17:45:59.170Z",
+      "role": "workflow:owner",
+      "workflowId": "ymPep1zYxegsKWHa",
+      "projectId": "RpC4mOM2m4Tn1dpj",
+      "project": {
+        "updatedAt": "2026-11-26T12:00:30.332Z",
+        "createdAt": "2026-11-23T21:38:37.087Z",
+        "id": "RpC4mOM2m4Tn1dpj",
+        "name": "Dejan Jovelić <dejan.jovelic@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "5cbece54-6aca-4151-b290-dcd9f7e81a4c"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": "Version e24876a6",
+    "description": ""
+  }
+}
