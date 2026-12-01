@@ -1,11 +1,5 @@
 {
-  "updatedAt": "2026-11-30T18:05:26.245Z",
-  "createdAt": "2026-11-30T17:45:59.170Z",
-  "id": "ymPep1zYxegsKWHa",
   "name": "WF1 Order Intake",
-  "description": null,
-  "active": true,
-  "isArchived": false,
   "nodes": [
     {
       "parameters": {
@@ -21,9 +15,9 @@
         0,
         0
       ],
-      "id": "c122df3f-7148-4888-9dad-d1f204e03968",
+      "id": "363a203a-44a0-4c07-ac0f-21159a85e674",
       "name": "Webhook",
-      "webhookId": "bd2f68ae-a647-41d0-9483-7ab50363da6e",
+      "webhookId": "f15bd97a-f921-45b7-8185-668836b8935c",
       "credentials": {
         "httpHeaderAuth": {
           "id": "nhVXMpeJAm88jPOX",
@@ -33,8 +27,118 @@
     },
     {
       "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT EXISTS (SELECT 1 FROM orders WHERE external_ref = $1) AS postoji;",
+        "options": {
+          "queryReplacement": "{{ [ $('Webhook').item.json.body.external_ref ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        176,
+        0
+      ],
+      "id": "6e2c37b7-cb31-40cb-82b8-0508939a3324",
+      "name": "Provera duplikata",
+      "credentials": {
+        "postgres": {
+          "id": "GMt3CPRIYdCJBLwn",
+          "name": "Postgres orders_app"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "d27d92b7-3e51-4fc1-baa6-4291cb2f810e",
+              "leftValue": "={{ $json.postoji }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        400,
+        0
+      ],
+      "id": "66cc4da5-e3aa-4d46-80f5-6485a054eadd",
+      "name": "Postoji"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH new_order AS (\n  INSERT INTO orders (external_ref, customer_name, customer_email, currency,\n                      total_original, fx_rate, total_eur, status)\n  VALUES ($1, $2, $3, $4, $5, $6, $7, $8)\n  RETURNING id\n), new_items AS (\n  INSERT INTO order_items (order_id, sku, description, qty, unit_price)\n  SELECT new_order.id, i.sku, i.description, i.qty, i.unit_price\n  FROM new_order,\n       jsonb_to_recordset($9::jsonb) AS i(sku text, description text, qty numeric, unit_price numeric)\n  RETURNING 1\n)\nSELECT id AS order_id FROM new_order;",
+        "options": {
+          "queryReplacement": "={{ [\n  $json.external_ref,\n  $json.customer.name,\n  $json.customer.email,\n  $json.currency,\n  $json.total_original,\n  $json.fx_rate,\n  $json.total_eur,\n  $json.status,\n  JSON.stringify($json.items)\n] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        832,
+        160
+      ],
+      "id": "8ebee678-cc32-46d0-ab50-6a467ce01df3",
+      "name": "Upisi porudzbinu",
+      "credentials": {
+        "postgres": {
+          "id": "GMt3CPRIYdCJBLwn",
+          "name": "Postgres orders_app"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const order = $('Webhook').first().json.body;\nconst total = order.items.reduce((sum, i) => sum + i.qty * i.unit_price, 0);\nconst totalRounded = Math.round(total * 100) / 100;\nreturn [{\n  json: {\n    ...order,\n    total_original: totalRounded,\n    fx_rate: 1,\n    total_eur: totalRounded,\n    status: 'APPROVED'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        160
+      ],
+      "id": "34bc5dc4-b768-457d-a57d-498336f4aaf0",
+      "name": "Obračun"
+    },
+    {
+      "parameters": {
         "respondWith": "json",
-        "responseBody": "{\n  \"status\": \"received\"\n}",
+        "responseBody": "={\n  \"error\": \"duplicate\", \n  \"external_ref\":\"{{$('Webhook').item.json.body.external_ref}}\"\n}",
+        "options": {
+          "responseCode": 409
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        624,
+        -96
+      ],
+      "id": "5dc82ea7-1db0-4fef-9aed-c699fc050d22",
+      "name": "Response Code 409"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \n  \"status\": \"created\", \n  \"order_id\": {{ $json.order_id }} \n}",
         "options": {
           "responseCode": 201
         }
@@ -42,19 +146,71 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        224,
-        0
+        1056,
+        160
       ],
-      "id": "2a648c8c-d9d4-4fb6-8289-2a75dec742fa",
-      "name": "Respond to Webhook"
+      "id": "69a05c35-dc1b-49fd-a1e4-2d9636a1961b",
+      "name": "Response Code 201"
     }
   ],
+  "pinData": {},
   "connections": {
     "Webhook": {
       "main": [
         [
           {
-            "node": "Respond to Webhook",
+            "node": "Provera duplikata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Provera duplikata": {
+      "main": [
+        [
+          {
+            "node": "Postoji",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postoji": {
+      "main": [
+        [
+          {
+            "node": "Response Code 409",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Obračun",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obračun": {
+      "main": [
+        [
+          {
+            "node": "Upisi porudzbinu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upisi porudzbinu": {
+      "main": [
+        [
+          {
+            "node": "Response Code 201",
             "type": "main",
             "index": 0
           }
@@ -62,44 +218,17 @@
       ]
     }
   },
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "staticData": null,
+  "versionId": "ee2dd069-61ae-40ce-bd31-9acf34cdccd9",
   "meta": {
-    "templateCredsSetupCompleted": true
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d38c53fb2225e4ed59910661b074fa668598c2ffec8e18fbd4f66cb95caf4487"
   },
   "nodeGroups": [],
-  "pinData": {},
-  "versionId": "e24876a6-cc6b-4ff1-988b-5e679d864a4c",
-  "activeVersionId": "e24876a6-cc6b-4ff1-988b-5e679d864a4c",
-  "versionCounter": 17,
-  "triggerCount": 1,
-  "sourceWorkflowId": null,
-  "tags": [],
-  "shared": [
-    {
-      "updatedAt": "2026-11-30T17:45:59.170Z",
-      "createdAt": "2026-11-30T17:45:59.170Z",
-      "role": "workflow:owner",
-      "workflowId": "ymPep1zYxegsKWHa",
-      "projectId": "RpC4mOM2m4Tn1dpj",
-      "project": {
-        "updatedAt": "2026-11-26T12:00:30.332Z",
-        "createdAt": "2026-11-23T21:38:37.087Z",
-        "id": "RpC4mOM2m4Tn1dpj",
-        "name": "Dejan Jovelić <dejan.jovelic@gmail.com>",
-        "type": "personal",
-        "icon": null,
-        "description": null,
-        "customTelemetryTags": [],
-        "creatorId": "5cbece54-6aca-4151-b290-dcd9f7e81a4c"
-      }
-    }
-  ],
-  "versionMetadata": {
-    "name": "Version e24876a6",
-    "description": ""
-  }
+  "id": "D93uSyhBDAzZqbvZ",
+  "tags": []
 }
