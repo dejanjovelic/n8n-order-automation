@@ -12,8 +12,8 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.2,
       "position": [
-        0,
-        0
+        -304,
+        16
       ],
       "id": "363a203a-44a0-4c07-ac0f-21159a85e674",
       "name": "Webhook",
@@ -36,11 +36,12 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.8,
       "position": [
-        176,
+        416,
         0
       ],
       "id": "6e2c37b7-cb31-40cb-82b8-0508939a3324",
       "name": "Provera duplikata",
+      "alwaysOutputData": false,
       "credentials": {
         "postgres": {
           "id": "GMt3CPRIYdCJBLwn",
@@ -76,7 +77,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        400,
+        592,
         0
       ],
       "id": "66cc4da5-e3aa-4d46-80f5-6485a054eadd",
@@ -93,7 +94,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.8,
       "position": [
-        832,
+        1824,
         160
       ],
       "id": "8ebee678-cc32-46d0-ab50-6a467ce01df3",
@@ -107,21 +108,8 @@
     },
     {
       "parameters": {
-        "jsCode": "const order = $('Webhook').first().json.body;\nconst total = order.items.reduce((sum, i) => sum + i.qty * i.unit_price, 0);\nconst totalRounded = Math.round(total * 100) / 100;\nreturn [{\n  json: {\n    ...order,\n    total_original: totalRounded,\n    fx_rate: 1,\n    total_eur: totalRounded,\n    status: 'APPROVED'\n  }\n}];"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        624,
-        160
-      ],
-      "id": "34bc5dc4-b768-457d-a57d-498336f4aaf0",
-      "name": "Obračun"
-    },
-    {
-      "parameters": {
         "respondWith": "json",
-        "responseBody": "={\n  \"error\": \"duplicate\", \n  \"external_ref\":\"{{$('Webhook').item.json.body.external_ref}}\"\n}",
+        "responseBody": "={{ { status: 'error', message: 'Porudžbina ' + $('Webhook').first().json.body.external_ref + ' već postoji' } }}",
         "options": {
           "responseCode": 409
         }
@@ -129,8 +117,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        624,
-        -96
+        2080,
+        -16
       ],
       "id": "5dc82ea7-1db0-4fef-9aed-c699fc050d22",
       "name": "Response Code 409"
@@ -146,11 +134,196 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1056,
+        2080,
         160
       ],
       "id": "69a05c35-dc1b-49fd-a1e4-2d9636a1961b",
       "name": "Response Code 201"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const isEur = $('Webhook').item.json.body.currency === 'EUR';\nreturn { json: { isEur } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        816,
+        176
+      ],
+      "id": "0b6a4e31-8a66-46c0-8269-643136c9680f",
+      "name": "Provera Valute"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "bd63502c-24e4-47e8-a10a-d8150d70ef2d",
+              "leftValue": "={{ $json.isEur }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1024,
+        176
+      ],
+      "id": "8809ae78-5b57-466f-a377-ba96a1e7354d",
+      "name": "Valuta je EUR"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "cb15ef68-5df2-4a6d-a0fc-95f87d71c6ab",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        176,
+        16
+      ],
+      "id": "6eb311f5-8147-4c9c-b8a5-312dc2d122af",
+      "name": "Validno"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ \n{ status: 'error', \nerrors: $('Validacija').first().json.errors }\n}}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2096,
+        464
+      ],
+      "id": "dbfdf411-3a09-4a09-b589-13301fbe0d80",
+      "name": "Respond code 400"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $('Webhook').first().json.body ?? {};\nconst errors = [];\nconst ALLOWED = ['EUR', 'USD'];   // valute koje podržavaš\n\nif (typeof body.external_ref !== 'string' || body.external_ref.trim() === '')\n  errors.push({ field: 'external_ref', message: 'obavezno polje' });\n\nif (typeof body.customer?.name !== 'string' || body.customer.name.trim() === '')\n  errors.push({ field: 'customer.name', message: 'obavezno polje' });\n\nif (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(body.customer?.email ?? ''))\n  errors.push({ field: 'customer.email', message: 'neispravan email' });\n\nif (!ALLOWED.includes(body.currency))\n  errors.push({ field: 'currency', message: `dozvoljeno: ${ALLOWED.join(', ')}` });\n\nif (!Array.isArray(body.items) || body.items.length === 0) {\n  errors.push({ field: 'items', message: 'bar jedna stavka' });\n} else {\n  body.items.forEach((it, i) => {\n    if (!it.sku) errors.push({ field: `items[${i}].sku`, message: 'obavezno polje' });\n    if (typeof it.qty !== 'number' || it.qty <= 0)\n      errors.push({ field: `items[${i}].qty`, message: 'mora biti > 0' });\n    if (typeof it.unit_price !== 'number' || it.unit_price < 0)\n      errors.push({ field: `items[${i}].unit_price`, message: 'mora biti >= 0' });\n  });\n}\n\nreturn [{ json: { valid: errors.length === 0, errors, payload: body } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        16
+      ],
+      "id": "cdad1aca-211e-49dd-843e-83a4d960ff7a",
+      "name": "Validacija"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.frankfurter.dev/v1/latest?base={{ $('Webhook').first().json.body.currency }}&symbols=EUR",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1280,
+        320
+      ],
+      "id": "5aca9123-f47e-4582-b7c5-0eba89e58124",
+      "name": "Dobavi kurs → EUR"
+    },
+    {
+      "parameters": {
+        "jsCode": "const order = $('Webhook').first().json.body;\nconst round2 = n => Math.round(n * 100) / 100;\n\nconst rate = order.currency === 'EUR' ? 1 : $input.first().json.rates.EUR;\n\nconst total = order.items.reduce((s, i) => s + i.qty * i.unit_price, 0);\n\nreturn [{ json: {\n  ...order,\n  total_original: round2(total),\n  fx_rate: rate,\n  total_eur: round2(total * rate),\n  status: 'APPROVED'\n}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1520,
+        160
+      ],
+      "id": "34bc5dc4-b768-457d-a57d-498336f4aaf0",
+      "name": "Obračun porudžbine"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO rejected_requests (payload, errors)\nVALUES ($1::jsonb, $2::jsonb)\nRETURNING id;",
+        "options": {
+          "queryReplacement": "={{ [JSON.stringify($('Webhook').first().json.body), JSON.stringify([{ field: 'external_ref', message: 'već postoji' }])] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        816,
+        -16
+      ],
+      "id": "396b2934-f20e-4005-bb3f-c75a65a8dbad",
+      "name": "Upisi gresku 409",
+      "credentials": {
+        "postgres": {
+          "id": "GMt3CPRIYdCJBLwn",
+          "name": "Postgres orders_app"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO rejected_requests (payload, errors) VALUES ($1::jsonb, $2::jsonb)",
+        "options": {
+          "queryReplacement": "={{ [JSON.stringify($json.payload), JSON.stringify($json.errors)] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        592,
+        464
+      ],
+      "id": "4d02092b-c2c9-41e8-86bb-12fa9bfbdecf",
+      "name": "Upisi grešku 400",
+      "credentials": {
+        "postgres": {
+          "id": "GMt3CPRIYdCJBLwn",
+          "name": "Postgres orders_app"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -159,7 +332,7 @@
       "main": [
         [
           {
-            "node": "Provera duplikata",
+            "node": "Validacija",
             "type": "main",
             "index": 0
           }
@@ -181,25 +354,14 @@
       "main": [
         [
           {
-            "node": "Response Code 409",
+            "node": "Upisi gresku 409",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Obračun",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Obračun": {
-      "main": [
-        [
-          {
-            "node": "Upisi porudzbinu",
+            "node": "Provera Valute",
             "type": "main",
             "index": 0
           }
@@ -216,6 +378,108 @@
           }
         ]
       ]
+    },
+    "Provera Valute": {
+      "main": [
+        [
+          {
+            "node": "Valuta je EUR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valuta je EUR": {
+      "main": [
+        [
+          {
+            "node": "Obračun porudžbine",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Dobavi kurs → EUR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validno": {
+      "main": [
+        [
+          {
+            "node": "Provera duplikata",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Upisi grešku 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validacija": {
+      "main": [
+        [
+          {
+            "node": "Validno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dobavi kurs → EUR": {
+      "main": [
+        [
+          {
+            "node": "Obračun porudžbine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obračun porudžbine": {
+      "main": [
+        [
+          {
+            "node": "Upisi porudzbinu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upisi gresku 409": {
+      "main": [
+        [
+          {
+            "node": "Response Code 409",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upisi grešku 400": {
+      "main": [
+        [
+          {
+            "node": "Respond code 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -223,7 +487,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "ee2dd069-61ae-40ce-bd31-9acf34cdccd9",
+  "versionId": "53c5735a-f21e-41a3-bd9a-7e228440ebb4",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "d38c53fb2225e4ed59910661b074fa668598c2ffec8e18fbd4f66cb95caf4487"
