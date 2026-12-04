@@ -16,7 +16,7 @@ services:
       # Skripte iz ./db se izvršavaju SAMO pri prvom pokretanju (prazan volume)
       - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     ports:
-      - "5432:5432"               # da možeš da se povežeš iz DBeaver-a / psql-a
+      - "5433:5432"               # da možeš da se povežeš iz DBeaver-a / psql-a
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d n8n"]
       interval: 5s
