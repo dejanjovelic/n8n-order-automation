@@ -86,15 +86,15 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "WITH new_order AS (\n  INSERT INTO orders (external_ref, customer_name, customer_email, currency,\n                      total_original, fx_rate, total_eur, status)\n  VALUES ($1, $2, $3, $4, $5, $6, $7, $8)\n  RETURNING id\n), new_items AS (\n  INSERT INTO order_items (order_id, sku, description, qty, unit_price)\n  SELECT new_order.id, i.sku, i.description, i.qty, i.unit_price\n  FROM new_order,\n       jsonb_to_recordset($9::jsonb) AS i(sku text, description text, qty numeric, unit_price numeric)\n  RETURNING 1\n)\nSELECT id AS order_id FROM new_order;",
+        "query": "WITH new_order AS (\n  INSERT INTO orders (external_ref, customer_name, customer_email, currency,total_original, fx_rate, total_eur, status)\n  VALUES ($1, $2, $3, $4, $5, $6, $7,$8)\n  RETURNING id\n), new_items AS (\n  INSERT INTO order_items (order_id, sku, description, qty, unit_price)\n  SELECT new_order.id, i.sku, i.description, i.qty, i.unit_price\n  FROM new_order,\n       jsonb_to_recordset($9::jsonb) AS i(sku text, description text, qty numeric, unit_price numeric)\n  RETURNING 1\n)\nSELECT id AS order_id FROM new_order;",
         "options": {
-          "queryReplacement": "={{ [\n  $json.external_ref,\n  $json.customer.name,\n  $json.customer.email,\n  $json.currency,\n  $json.total_original,\n  $json.fx_rate,\n  $json.total_eur,\n  $json.status,\n  JSON.stringify($json.items)\n] }}"
+          "queryReplacement": "={{ [\n  $json.external_ref,\n  $json.customer.name,\n  $json.customer.email,\n  $json.currency,\n  $json.total_original,\n  $json.fx_rate,\n  $json.total_eur,\n  $json.total_eur >= 5000 ? 'PENDING_APPROVAL':'APPROVED',\n  JSON.stringify($json.items)\n] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.8,
       "position": [
-        1824,
+        1776,
         160
       ],
       "id": "8ebee678-cc32-46d0-ab50-6a467ce01df3",
@@ -117,7 +117,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        2080,
+        2976,
         -16
       ],
       "id": "5dc82ea7-1db0-4fef-9aed-c699fc050d22",
@@ -134,8 +134,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        2080,
-        160
+        2976,
+        144
       ],
       "id": "69a05c35-dc1b-49fd-a1e4-2d9636a1961b",
       "name": "Response Code 201"
@@ -324,6 +324,107 @@
           "name": "Postgres orders_app"
         }
       }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "5e04532c-1e98-4b3b-adbd-327b24ca60f0",
+              "leftValue": "={{ $('Obračun porudžbine').item.json.total_eur }}",
+              "rightValue": 5000,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2048,
+        160
+      ],
+      "id": "4b8513b9-2e4e-465f-a2de-168678d57ccb",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"pending_approval\",\n  \"order_id\": {{ $('Upisi porudzbinu').item.json.order_id }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2256,
+        304
+      ],
+      "id": "bd1a76da-56d4-4076-b3fa-27aeaa3720f0",
+      "name": "Response Code 202"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "fromEmail": "orders@example.com",
+        "toEmail": "manager@example.com",
+        "subject": "Approval required",
+        "message": "=Molim za odobrenje porudzbine:\nBroj porudzbine: {{ $('Webhook').item.json.body.external_ref }}\nKupac: {{$('Webhook').item.json.body.customer.name}}\nVrednost: {{$('Obračun porudžbine').item.json.total_eur}} EUR",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2480,
+        304
+      ],
+      "id": "2eaf4e58-e505-42c6-908a-6704a516c370",
+      "name": "Send message and wait for response",
+      "webhookId": "826a8039-acd6-4bbb-99a9-0abbaf5c44c3",
+      "credentials": {
+        "smtp": {
+          "id": "PwmYwdMaoktIBIlJ",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE orders\nSET status = $1,\n    approved_at = CASE WHEN $1 = 'APPROVED' THEN now() ELSE NULL END\nWHERE id = $2;",
+        "options": {
+          "queryReplacement": "=$1: {{ $json.data.approved ? 'APPROVED' : 'REJECTED' }}\n$2: {{ $('Upisi porudzbinu').item.json.order_id }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        2704,
+        304
+      ],
+      "id": "a1241a50-4a49-448b-8c9d-5e52befe0dbf",
+      "name": "Ažuriraj status",
+      "credentials": {
+        "postgres": {
+          "id": "GMt3CPRIYdCJBLwn",
+          "name": "Postgres orders_app"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -372,7 +473,7 @@
       "main": [
         [
           {
-            "node": "Response Code 201",
+            "node": "If",
             "type": "main",
             "index": 0
           }
@@ -480,6 +581,46 @@
           }
         ]
       ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Response Code 201",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Response Code 202",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Code 202": {
+      "main": [
+        [
+          {
+            "node": "Send message and wait for response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message and wait for response": {
+      "main": [
+        [
+          {
+            "node": "Ažuriraj status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -487,7 +628,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "53c5735a-f21e-41a3-bd9a-7e228440ebb4",
+  "versionId": "4344b71f-a38f-475a-9ed8-ed156790706d",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "d38c53fb2225e4ed59910661b074fa668598c2ffec8e18fbd4f66cb95caf4487"
