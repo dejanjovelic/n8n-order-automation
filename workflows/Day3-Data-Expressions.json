@@ -1,5 +1,11 @@
 {
+  "updatedAt": "2026-11-29T21:05:13.093Z",
+  "createdAt": "2026-11-29T20:09:50.408Z",
+  "id": "dUEeQNp5xEzDq5cC",
   "name": "vezba podaci i izrazi",
+  "description": null,
+  "active": false,
+  "isArchived": false,
   "nodes": [
     {
       "parameters": {},
@@ -115,7 +121,6 @@
       "name": "Zbir"
     }
   ],
-  "pinData": {},
   "connections": {
     "When clicking ‘Execute workflow’": {
       "main": [
@@ -178,16 +183,42 @@
       ]
     }
   },
-  "active": false,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "2865d12c-ab6f-440b-9bcf-c807d04612c8",
-  "meta": {
-    "instanceId": "d38c53fb2225e4ed59910661b074fa668598c2ffec8e18fbd4f66cb95caf4487"
-  },
+  "staticData": null,
+  "meta": null,
   "nodeGroups": [],
-  "id": "dUEeQNp5xEzDq5cC",
-  "tags": []
+  "pinData": {},
+  "versionId": "2865d12c-ab6f-440b-9bcf-c807d04612c8",
+  "activeVersionId": null,
+  "versionCounter": 323,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-11-29T20:09:50.408Z",
+      "createdAt": "2026-11-29T20:09:50.408Z",
+      "role": "workflow:owner",
+      "workflowId": "dUEeQNp5xEzDq5cC",
+      "projectId": "RpC4mOM2m4Tn1dpj",
+      "project": {
+        "updatedAt": "2026-11-26T12:00:30.332Z",
+        "createdAt": "2026-11-23T21:38:37.087Z",
+        "id": "RpC4mOM2m4Tn1dpj",
+        "name": "Dejan Jovelić <dejan.jovelic@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "5cbece54-6aca-4151-b290-dcd9f7e81a4c"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
 }

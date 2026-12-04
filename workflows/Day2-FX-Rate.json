@@ -1,5 +1,11 @@
 {
+  "updatedAt": "2026-11-26T13:21:14.689Z",
+  "createdAt": "2026-11-26T12:02:21.736Z",
+  "id": "qSx7c4NdRG3vVCFs",
   "name": "Vezba kurs valute",
+  "description": null,
+  "active": false,
+  "isArchived": false,
   "nodes": [
     {
       "parameters": {},
@@ -62,7 +68,6 @@
       "name": "Edit Fields"
     }
   ],
-  "pinData": {},
   "connections": {
     "When clicking ‘Execute workflow’": {
       "main": [
@@ -87,16 +92,42 @@
       ]
     }
   },
-  "active": false,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "95a02cf1-ba43-47d3-887c-feab45eef9af",
-  "meta": {
-    "instanceId": "d38c53fb2225e4ed59910661b074fa668598c2ffec8e18fbd4f66cb95caf4487"
-  },
+  "staticData": null,
+  "meta": null,
   "nodeGroups": [],
-  "id": "qSx7c4NdRG3vVCFs",
-  "tags": []
+  "pinData": {},
+  "versionId": "95a02cf1-ba43-47d3-887c-feab45eef9af",
+  "activeVersionId": null,
+  "versionCounter": 17,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-11-26T12:02:21.736Z",
+      "createdAt": "2026-11-26T12:02:21.736Z",
+      "role": "workflow:owner",
+      "workflowId": "qSx7c4NdRG3vVCFs",
+      "projectId": "RpC4mOM2m4Tn1dpj",
+      "project": {
+        "updatedAt": "2026-11-26T12:00:30.332Z",
+        "createdAt": "2026-11-23T21:38:37.087Z",
+        "id": "RpC4mOM2m4Tn1dpj",
+        "name": "Dejan Jovelić <dejan.jovelic@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "5cbece54-6aca-4151-b290-dcd9f7e81a4c"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
 }

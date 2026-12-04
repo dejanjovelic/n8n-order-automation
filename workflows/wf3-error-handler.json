@@ -1,0 +1,223 @@
+{
+  "updatedAt": "2026-12-04T18:28:02.610Z",
+  "createdAt": "2026-12-04T17:57:49.539Z",
+  "id": "bH3emGwa61ZLCM4h",
+  "name": "WF3 Error Handler",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "dee7184d-65b9-4446-a939-b6bbf70be93e",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "error_log",
+          "mode": "list",
+          "cachedResultName": "error_log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "workflow_name": "={{ $json.workflow.name}}",
+            "node_name": "={{$json.execution.lastNodeExecuted}}",
+            "message": "={{ $json.execution.error.message}}",
+            "execution_id": "={{$json.execution.id}}",
+            "execution_url": "={{ $json.execution.url}}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "workflow_name",
+              "displayName": "workflow_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node_name",
+              "displayName": "node_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "execution_url",
+              "displayName": "execution_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        224,
+        0
+      ],
+      "id": "6d461f37-8e70-4979-87a7-a19819356398",
+      "name": "Insert rows in a table",
+      "credentials": {
+        "postgres": {
+          "id": "GMt3CPRIYdCJBLwn",
+          "name": "Postgres orders_app"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "orders@example.com",
+        "toEmail": "admin@example.com",
+        "subject": "=n8n] Greška u {{ $('Error Trigger').item.json.workflow.name }}",
+        "emailFormat": "text",
+        "text": "=Workflow: {{ $('Error Trigger').item.json.workflow.name }}\nNode: {{ $('Error Trigger').item.json.execution.lastNodeExecuted }}\nGreška: {{ $('Error Trigger').item.json.execution.error.message }}\nIzvršavanje: {{ $('Error Trigger').item.json.execution.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "d7670c0c-6808-4ced-8057-3fdc67f9aa28",
+      "name": "Alert Email",
+      "webhookId": "ea7d11ad-0533-4270-93d7-566699956ab8",
+      "credentials": {
+        "smtp": {
+          "id": "PwmYwdMaoktIBIlJ",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Insert rows in a table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert rows in a table": {
+      "main": [
+        [
+          {
+            "node": "Alert Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "4e6533f6-bf59-4350-aec7-a0c28e7d2d24",
+  "activeVersionId": "4e6533f6-bf59-4350-aec7-a0c28e7d2d24",
+  "versionCounter": 50,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-12-04T17:57:49.539Z",
+      "createdAt": "2026-12-04T17:57:49.539Z",
+      "role": "workflow:owner",
+      "workflowId": "bH3emGwa61ZLCM4h",
+      "projectId": "RpC4mOM2m4Tn1dpj",
+      "project": {
+        "updatedAt": "2026-11-26T12:00:30.332Z",
+        "createdAt": "2026-11-23T21:38:37.087Z",
+        "id": "RpC4mOM2m4Tn1dpj",
+        "name": "Dejan Jovelić <dejan.jovelic@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "5cbece54-6aca-4151-b290-dcd9f7e81a4c"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": "Version 01",
+    "description": ""
+  }
+}
