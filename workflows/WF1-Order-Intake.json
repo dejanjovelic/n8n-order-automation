@@ -117,7 +117,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        2976,
+        3200,
         -16
       ],
       "id": "5dc82ea7-1db0-4fef-9aed-c699fc050d22",
@@ -134,7 +134,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        2976,
+        2720,
         144
       ],
       "id": "69a05c35-dc1b-49fd-a1e4-2d9636a1961b",
@@ -233,8 +233,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        2096,
-        464
+        3216,
+        544
       ],
       "id": "dbfdf411-3a09-4a09-b589-13301fbe0d80",
       "name": "Respond code 400"
@@ -290,7 +290,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.8,
       "position": [
-        816,
+        1888,
         -16
       ],
       "id": "396b2934-f20e-4005-bb3f-c75a65a8dbad",
@@ -314,7 +314,7 @@
       "typeVersion": 2.8,
       "position": [
         592,
-        464
+        544
       ],
       "id": "4d02092b-c2c9-41e8-86bb-12fa9bfbdecf",
       "name": "Upisi grešku 400",
@@ -324,39 +324,6 @@
           "name": "Postgres orders_app"
         }
       }
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 4
-          },
-          "conditions": [
-            {
-              "id": "5e04532c-1e98-4b3b-adbd-327b24ca60f0",
-              "leftValue": "={{ $('Obračun porudžbine').item.json.total_eur }}",
-              "rightValue": 5000,
-              "operator": {
-                "type": "number",
-                "operation": "lt"
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.4,
-      "position": [
-        2048,
-        160
-      ],
-      "id": "4b8513b9-2e4e-465f-a2de-168678d57ccb",
-      "name": "If"
     },
     {
       "parameters": {
@@ -406,7 +373,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "UPDATE orders\nSET status = $1,\n    approved_at = CASE WHEN $1 = 'APPROVED' THEN now() ELSE NULL END\nWHERE id = $2;",
+        "query": "UPDATE orders\nSET status = $1,\n    approved_at = CASE WHEN $1 = 'APPROVED' THEN now() ELSE NULL END\nWHERE id = $2\nRETURNING id, status;",
         "options": {
           "queryReplacement": "=$1: {{ $json.data.approved ? 'APPROVED' : 'REJECTED' }}\n$2: {{ $('Upisi porudzbinu').item.json.order_id }}"
         }
@@ -423,6 +390,122 @@
         "postgres": {
           "id": "GMt3CPRIYdCJBLwn",
           "name": "Postgres orders_app"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "5e04532c-1e98-4b3b-adbd-327b24ca60f0",
+              "leftValue": "={{ $('Obračun porudžbine').item.json.total_eur }}",
+              "rightValue": 5000,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2048,
+        160
+      ],
+      "id": "4b8513b9-2e4e-465f-a2de-168678d57ccb",
+      "name": "Mala Porudžbina"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "00969b0d-3976-4597-ac76-baaf8758052b",
+              "leftValue": "={{$json.status}}",
+              "rightValue": "APPROVED",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2928,
+        304
+      ],
+      "id": "88fdaef0-7c4a-4a61-b346-730ff1c7eef2",
+      "name": "Prihvaćena"
+    },
+    {
+      "parameters": {
+        "fromEmail": "orders@example.com",
+        "toEmail": "={{ $('Webhook').item.json.body.customer.email }}",
+        "subject": "=Status porudžbine broj: {{ $('Webhook').item.json.body.external_ref}} ",
+        "emailFormat": "text",
+        "text": "=Poštovani,\nVaša porudžbina: {{$('Webhook').item.json.body.external_ref}} je odbijena.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        3200,
+        320
+      ],
+      "id": "3b4ded75-eb4b-4912-82f0-60ed4a5d62a2",
+      "name": "Mejl kupcu – odbijena",
+      "webhookId": "7d5d5fe4-2d23-4f20-aab1-e4dbe58dc722",
+      "credentials": {
+        "smtp": {
+          "id": "PwmYwdMaoktIBIlJ",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "orders@example.com",
+        "toEmail": "={{ $('Webhook').item.json.body.customer.email}}",
+        "subject": "=Status porudžbine broj: {{ $('Webhook').item.json.body.external_ref}} ",
+        "emailFormat": "text",
+        "text": "=Poštovani,\nVaša porudžbina broj: {{ $('Webhook').item.json.body.external_ref}} je prihvaćena.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        3184,
+        144
+      ],
+      "id": "c4844e43-e4ab-4128-a5b3-d4510fb5248c",
+      "name": "Mejl kupcu – prihvaćena",
+      "webhookId": "cf7f3481-7c7f-4416-a74b-80c00a62dd26",
+      "credentials": {
+        "smtp": {
+          "id": "PwmYwdMaoktIBIlJ",
+          "name": "SMTP account"
         }
       }
     }
@@ -473,7 +556,7 @@
       "main": [
         [
           {
-            "node": "If",
+            "node": "Mala Porudžbina",
             "type": "main",
             "index": 0
           }
@@ -582,24 +665,6 @@
         ]
       ]
     },
-    "If": {
-      "main": [
-        [
-          {
-            "node": "Response Code 201",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Response Code 202",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Response Code 202": {
       "main": [
         [
@@ -621,6 +686,64 @@
           }
         ]
       ]
+    },
+    "Ažuriraj status": {
+      "main": [
+        [
+          {
+            "node": "Prihvaćena",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mala Porudžbina": {
+      "main": [
+        [
+          {
+            "node": "Response Code 201",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Response Code 202",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prihvaćena": {
+      "main": [
+        [
+          {
+            "node": "Mejl kupcu – prihvaćena",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mejl kupcu – odbijena",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Code 201": {
+      "main": [
+        [
+          {
+            "node": "Mejl kupcu – prihvaćena",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -628,7 +751,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "4344b71f-a38f-475a-9ed8-ed156790706d",
+  "versionId": "e3362cfe-319d-40a0-8fd6-c1601f0bbc4f",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "d38c53fb2225e4ed59910661b074fa668598c2ffec8e18fbd4f66cb95caf4487"
