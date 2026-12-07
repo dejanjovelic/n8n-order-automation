@@ -4,7 +4,7 @@
 #            BASE=http://localhost:5678/webhook ./test/send-orders.sh   (aktivan workflow)
 set -euo pipefail
 
-BASE="${BASE:-http://localhost:5678/webhook-test}"
+BASE="${BASE:-http://localhost:5678/webhook}"
 API_KEY="${ORDERS_API_KEY:-dev-key-123}"
 REF="PO-$(date +%Y%m%d-%H%M%S)"   # svaki put nov broj, da ne dobiješ 409
 

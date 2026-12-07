@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-04T18:32:41.625Z",
+  "updatedAt": "2026-12-07T19:52:24.004Z",
   "createdAt": "2026-12-01T10:52:07.322Z",
   "id": "D93uSyhBDAzZqbvZ",
   "name": "WF1 Order Intake",
@@ -260,7 +260,7 @@
     },
     {
       "parameters": {
-        "url": "=https://api.frankfurterXX.dev/v1/latest?base={{ $('Webhook').first().json.body.currency }}&symbols=EUR",
+        "url": "=https://api.frankfurter.dev/v1/latest?base={{ $('Webhook').first().json.body.currency }}&symbols=EUR",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
@@ -767,9 +767,9 @@
   },
   "nodeGroups": [],
   "pinData": {},
-  "versionId": "fac097c9-0a8d-44a7-8d31-043580b029fe",
-  "activeVersionId": "fac097c9-0a8d-44a7-8d31-043580b029fe",
-  "versionCounter": 911,
+  "versionId": "54ffdad3-9df1-4b21-9a0b-dff081869591",
+  "activeVersionId": "54ffdad3-9df1-4b21-9a0b-dff081869591",
+  "versionCounter": 912,
   "triggerCount": 1,
   "sourceWorkflowId": null,
   "tags": [],
@@ -794,7 +794,7 @@
     }
   ],
   "versionMetadata": {
-    "name": "Version 05",
+    "name": "Version 54ffdad3",
     "description": ""
   }
 }
