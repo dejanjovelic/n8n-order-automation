@@ -1,5 +1,3 @@
-# Osnovni CI (dan 4.12.). Pokreće se na svaki push i pull request.
-# Kasnije dodaješ smoke test: podizanje stack-a, uvoz workflow-a i slanje test porudžbine.
 name: CI
 
 on:
@@ -18,13 +16,14 @@ jobs:
           files=(workflows/*.json)
           if [ ${#files[@]} -eq 0 ]; then echo "Još nema izvezenih workflow-a."; exit 0; fi
           for f in "${files[@]}"; do
-            jq empty "$f" && echo "OK  $f"
+            jq empty "$f"
+            echo "OK  $f"
           done
 
       - name: Nema tajni u repou
         run: |
           if [ -f .env ]; then echo ".env ne sme biti u repou"; exit 1; fi
-          if grep -rInE '(password|api[_-]?key|secret)"?\s*[:=]\s*"[^"{]{6,}' workflows/ 2>/dev/null; then
+          if grep -rIniE '(password|api[_-]?key|secret)"?\s*[:=]\s*"[^"{]{6,}' workflows/ 2>/dev/null; then
             echo "Pronađena moguća tajna u workflow fajlovima"; exit 1
           fi
           echo "OK"
