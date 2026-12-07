@@ -8,6 +8,7 @@ export MSYS_NO_PATHCONV=1
 # ime fajla = ID workflow-a u n8n-u
 declare -A WORKFLOWS=(
   [wf1-order-intake]="D93uSyhBDAzZqbvZ"
+  [wf2-Daily-Report]="tSaNoJ7iVarkoMBb"
   [wf3-error-handler]="bH3emGwa61ZLCM4h"
   [Day2-FX-Rate]="qSx7c4NdRG3vVCFs"
   [Day3-Data-Expressions]="dUEeQNp5xEzDq5cC"
