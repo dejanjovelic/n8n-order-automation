@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T20:49:38.167Z",
+  "updatedAt": "2026-12-07T21:31:16.266Z",
   "createdAt": "2026-12-04T17:57:49.539Z",
   "id": "bH3emGwa61ZLCM4h",
   "name": "WF3 Error Handler",
@@ -134,7 +134,7 @@
       "parameters": {
         "fromEmail": "orders@example.com",
         "toEmail": "admin@example.com",
-        "subject": "=n8n] Greška u {{ $('Error Trigger').item.json.workflow.name }}",
+        "subject": "=[n8n] Greška u {{ $('Error Trigger').item.json.workflow.name }}",
         "emailFormat": "text",
         "text": "=Workflow: {{ $('Error Trigger').item.json.workflow.name }}\nNode: {{ $('Error Trigger').item.json.execution.lastNodeExecuted }}\nGreška: {{ $('Error Trigger').item.json.execution.error.message }}\nIzvršavanje: {{ $('Error Trigger').item.json.execution.url }}",
         "options": {}
@@ -190,34 +190,14 @@
   },
   "nodeGroups": [],
   "pinData": {},
-  "versionId": "e45dc2e9-1c12-4ceb-8a6e-be871ff442d5",
-  "activeVersionId": "e45dc2e9-1c12-4ceb-8a6e-be871ff442d5",
-  "versionCounter": 52,
+  "versionId": "d81746e4-2cff-40c7-8acf-94ffee90bf40",
+  "activeVersionId": "d81746e4-2cff-40c7-8acf-94ffee90bf40",
+  "versionCounter": 53,
   "triggerCount": 0,
   "sourceWorkflowId": null,
   "tags": [],
-  "shared": [
-    {
-      "updatedAt": "2026-12-04T17:57:49.539Z",
-      "createdAt": "2026-12-04T17:57:49.539Z",
-      "role": "workflow:owner",
-      "workflowId": "bH3emGwa61ZLCM4h",
-      "projectId": "RpC4mOM2m4Tn1dpj",
-      "project": {
-        "updatedAt": "2026-11-26T12:00:30.332Z",
-        "createdAt": "2026-11-23T21:38:37.087Z",
-        "id": "RpC4mOM2m4Tn1dpj",
-        "name": "Dejan Jovelić <dejan.jovelic@gmail.com>",
-        "type": "personal",
-        "icon": null,
-        "description": null,
-        "customTelemetryTags": [],
-        "creatorId": "5cbece54-6aca-4151-b290-dcd9f7e81a4c"
-      }
-    }
-  ],
   "versionMetadata": {
-    "name": "Version e45dc2e9",
+    "name": "Version d81746e4",
     "description": ""
   }
 }

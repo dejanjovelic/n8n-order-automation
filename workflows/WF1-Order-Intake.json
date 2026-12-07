@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T19:52:24.004Z",
+  "updatedAt": "2026-12-07T21:19:09.794Z",
   "createdAt": "2026-12-01T10:52:07.322Z",
   "id": "D93uSyhBDAzZqbvZ",
   "name": "WF1 Order Intake",
@@ -36,7 +36,7 @@
         "operation": "executeQuery",
         "query": "SELECT EXISTS (SELECT 1 FROM orders WHERE external_ref = $1) AS postoji;",
         "options": {
-          "queryReplacement": "{{ [ $('Webhook').item.json.body.external_ref ] }}"
+          "queryReplacement": "={{ [ $('Webhook').item.json.body.external_ref ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -337,7 +337,9 @@
       "parameters": {
         "respondWith": "json",
         "responseBody": "={\n  \"status\": \"pending_approval\",\n  \"order_id\": {{ $('Upisi porudzbinu').item.json.order_id }}\n}",
-        "options": {}
+        "options": {
+          "responseCode": 202
+        }
       },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
@@ -383,7 +385,7 @@
         "operation": "executeQuery",
         "query": "UPDATE orders\nSET status = $1,\n    approved_at = CASE WHEN $1 = 'APPROVED' THEN now() ELSE NULL END\nWHERE id = $2\nRETURNING id, status;",
         "options": {
-          "queryReplacement": "=$1: {{ $json.data.approved ? 'APPROVED' : 'REJECTED' }}\n$2: {{ $('Upisi porudzbinu').item.json.order_id }}"
+          "queryReplacement": "={{ [ $json.data.approved ? 'APPROVED' : 'REJECTED', $('Upisi porudzbinu').item.json.order_id ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -767,34 +769,14 @@
   },
   "nodeGroups": [],
   "pinData": {},
-  "versionId": "54ffdad3-9df1-4b21-9a0b-dff081869591",
-  "activeVersionId": "54ffdad3-9df1-4b21-9a0b-dff081869591",
-  "versionCounter": 912,
+  "versionId": "c5acfbf9-afee-405a-b7e7-15895c10d741",
+  "activeVersionId": "c5acfbf9-afee-405a-b7e7-15895c10d741",
+  "versionCounter": 916,
   "triggerCount": 1,
   "sourceWorkflowId": null,
   "tags": [],
-  "shared": [
-    {
-      "updatedAt": "2026-12-01T10:52:07.322Z",
-      "createdAt": "2026-12-01T10:52:07.322Z",
-      "role": "workflow:owner",
-      "workflowId": "D93uSyhBDAzZqbvZ",
-      "projectId": "RpC4mOM2m4Tn1dpj",
-      "project": {
-        "updatedAt": "2026-11-26T12:00:30.332Z",
-        "createdAt": "2026-11-23T21:38:37.087Z",
-        "id": "RpC4mOM2m4Tn1dpj",
-        "name": "Dejan Jovelić <dejan.jovelic@gmail.com>",
-        "type": "personal",
-        "icon": null,
-        "description": null,
-        "customTelemetryTags": [],
-        "creatorId": "5cbece54-6aca-4151-b290-dcd9f7e81a4c"
-      }
-    }
-  ],
   "versionMetadata": {
-    "name": "Version 54ffdad3",
+    "name": "Version c5acfbf9",
     "description": ""
   }
 }

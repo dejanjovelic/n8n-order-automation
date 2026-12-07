@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T20:50:14.335Z",
+  "updatedAt": "2026-12-07T21:29:34.251Z",
   "createdAt": "2026-12-07T12:13:05.922Z",
   "id": "tSaNoJ7iVarkoMBb",
   "name": "WF2 Daily Report",
@@ -29,7 +29,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT count(*) AS broj_porudzbina,\n       coalesce(sum(total_eur), 0) AS ukupno_eur,\n       count(*) FILTER (WHERE status = 'PENDING_APPROVAL') AS na_odobrenju\nFROM orders\nWHERE created_at >= date_trunc('day', now() AT TIME ZONE 'Europe/Belgrade') - interval '1 day'\nAND created_at <  date_trunc('day', now() AT TIME ZONE 'Europe/Belgrade');",
+        "query": "SELECT count(*) AS broj_porudzbina,\n       coalesce(sum(total_eur), 0) AS ukupno_eur,\n       count(*) FILTER (WHERE status = 'PENDING_APPROVAL') AS na_odobrenju\nFROM orders\nWHERE created_at >= (date_trunc('day', now() AT TIME ZONE 'Europe/Belgrade') - interval '1 day') AT TIME ZONE 'Europe/Belgrade'\n  AND created_at <  date_trunc('day', now() AT TIME ZONE 'Europe/Belgrade') AT TIME ZONE 'Europe/Belgrade';",
         "options": {}
       },
       "type": "n8n-nodes-base.postgres",
@@ -146,34 +146,14 @@
   },
   "nodeGroups": [],
   "pinData": {},
-  "versionId": "1e77dc4d-e6b6-424a-9d52-e4529b13b33e",
-  "activeVersionId": "1e77dc4d-e6b6-424a-9d52-e4529b13b33e",
-  "versionCounter": 229,
+  "versionId": "877c210a-855a-4870-8d8a-dc294d79ad59",
+  "activeVersionId": "877c210a-855a-4870-8d8a-dc294d79ad59",
+  "versionCounter": 230,
   "triggerCount": 1,
   "sourceWorkflowId": null,
   "tags": [],
-  "shared": [
-    {
-      "updatedAt": "2026-12-07T12:13:05.922Z",
-      "createdAt": "2026-12-07T12:13:05.922Z",
-      "role": "workflow:owner",
-      "workflowId": "tSaNoJ7iVarkoMBb",
-      "projectId": "RpC4mOM2m4Tn1dpj",
-      "project": {
-        "updatedAt": "2026-11-26T12:00:30.332Z",
-        "createdAt": "2026-11-23T21:38:37.087Z",
-        "id": "RpC4mOM2m4Tn1dpj",
-        "name": "Dejan Jovelić <dejan.jovelic@gmail.com>",
-        "type": "personal",
-        "icon": null,
-        "description": null,
-        "customTelemetryTags": [],
-        "creatorId": "5cbece54-6aca-4151-b290-dcd9f7e81a4c"
-      }
-    }
-  ],
   "versionMetadata": {
-    "name": "Version 1e77dc4d",
+    "name": "Version 877c210a",
     "description": ""
   }
 }
