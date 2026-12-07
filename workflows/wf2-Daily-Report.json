@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T13:45:22.144Z",
+  "updatedAt": "2026-12-07T20:50:14.335Z",
   "createdAt": "2026-12-07T12:13:05.922Z",
   "id": "tSaNoJ7iVarkoMBb",
   "name": "WF2 Daily Report",
@@ -39,7 +39,7 @@
         0
       ],
       "id": "e929ac74-e3ae-47f9-804f-11ed190a0d19",
-      "name": "Execute a SQL query",
+      "name": "Dobavi podatke",
       "alwaysOutputData": false,
       "credentials": {
         "postgres": {
@@ -47,6 +47,19 @@
           "name": "Postgres orders_app"
         }
       }
+    },
+    {
+      "parameters": {
+        "html": "<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>Izveštaj</title>\n</head>\n<body style=\"font-family: Arial, sans-serif;\">\n  <h1 style=\"color:#ff6d5a; font-size:24px;\">Izveštaj za {{ $now.minus({ days: 1 }).toFormat('dd.MM.yyyy') }}</h1>\n  <table style=\"border-collapse:collapse;\">\n    <tr>\n      <td style=\"border:1px solid #ccc; padding:8px;\">Broj porudžbina</td>\n      <td style=\"border:1px solid #ccc; padding:8px;\">{{ $json.broj_porudzbina }}</td>\n    </tr>\n    <tr>\n      <td style=\"border:1px solid #ccc; padding:8px;\">Ukupan iznos</td>\n      <td style=\"border:1px solid #ccc; padding:8px;\">{{ $json.ukupno_eur }} EUR</td>\n    </tr>\n    <tr>\n      <td style=\"border:1px solid #ccc; padding:8px;\">Čeka odobrenje</td>\n      <td style=\"border:1px solid #ccc; padding:8px;\">{{ $json.na_odobrenju }}</td>\n    </tr>\n  </table>\n</body>\n</html>"
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "fb99cd72-efdf-4b49-b963-e8939b2e960c",
+      "name": "Kreiraj izvestaj"
     },
     {
       "parameters": {
@@ -65,7 +78,7 @@
         0
       ],
       "id": "1af0014f-f5a1-4881-b78d-f55381e85dbf",
-      "name": "Send an Email",
+      "name": "Slanje izvestaja",
       "webhookId": "8cb61016-1202-4f63-8f4c-c1283b4f1b0f",
       "credentials": {
         "smtp": {
@@ -73,19 +86,6 @@
           "name": "SMTP account"
         }
       }
-    },
-    {
-      "parameters": {
-        "html": "<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>Izveštaj</title>\n</head>\n<body style=\"font-family: Arial, sans-serif;\">\n  <h1 style=\"color:#ff6d5a; font-size:24px;\">Izveštaj za {{ $now.minus({ days: 1 }).toFormat('dd.MM.yyyy') }}</h1>\n  <table style=\"border-collapse:collapse;\">\n    <tr>\n      <td style=\"border:1px solid #ccc; padding:8px;\">Broj porudžbina</td>\n      <td style=\"border:1px solid #ccc; padding:8px;\">{{ $json.broj_porudzbina }}</td>\n    </tr>\n    <tr>\n      <td style=\"border:1px solid #ccc; padding:8px;\">Ukupan iznos</td>\n      <td style=\"border:1px solid #ccc; padding:8px;\">{{ $json.ukupno_eur }} EUR</td>\n    </tr>\n    <tr>\n      <td style=\"border:1px solid #ccc; padding:8px;\">Čeka odobrenje</td>\n      <td style=\"border:1px solid #ccc; padding:8px;\">{{ $json.na_odobrenju }}</td>\n    </tr>\n  </table>\n</body>\n</html>"
-      },
-      "type": "n8n-nodes-base.html",
-      "typeVersion": 1.2,
-      "position": [
-        448,
-        0
-      ],
-      "id": "fb99cd72-efdf-4b49-b963-e8939b2e960c",
-      "name": "HTML"
     }
   ],
   "connections": {
@@ -93,29 +93,29 @@
       "main": [
         [
           {
-            "node": "Execute a SQL query",
+            "node": "Dobavi podatke",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Execute a SQL query": {
+    "Dobavi podatke": {
       "main": [
         [
           {
-            "node": "HTML",
+            "node": "Kreiraj izvestaj",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "HTML": {
+    "Kreiraj izvestaj": {
       "main": [
         [
           {
-            "node": "Send an Email",
+            "node": "Slanje izvestaja",
             "type": "main",
             "index": 0
           }
@@ -146,9 +146,9 @@
   },
   "nodeGroups": [],
   "pinData": {},
-  "versionId": "79f00eec-be90-4017-b180-2c310cdd8938",
-  "activeVersionId": "79f00eec-be90-4017-b180-2c310cdd8938",
-  "versionCounter": 225,
+  "versionId": "1e77dc4d-e6b6-424a-9d52-e4529b13b33e",
+  "activeVersionId": "1e77dc4d-e6b6-424a-9d52-e4529b13b33e",
+  "versionCounter": 229,
   "triggerCount": 1,
   "sourceWorkflowId": null,
   "tags": [],
@@ -173,7 +173,7 @@
     }
   ],
   "versionMetadata": {
-    "name": "Version 03",
+    "name": "Version 1e77dc4d",
     "description": ""
   }
 }
